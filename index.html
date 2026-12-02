@@ -1,0 +1,261 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Chord Reader</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,400;600;800&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#e9eef5;--surface:#fff;--ink:#14213d;--muted:#5a6785;--line:#c9d2e2;--accent:#2f4bff;--now:#ffc83d;--now-ink:#14213d}
+@media (prefers-color-scheme:dark){:root{--bg:#10162a;--surface:#1a2340;--ink:#e9eef5;--muted:#9aa7c7;--line:#2c3759;--accent:#7f92ff}}
+*{box-sizing:border-box}
+html,body{margin:0}
+body{background:var(--bg);color:var(--ink);font-family:"Bricolage Grotesque",system-ui,sans-serif;line-height:1.5;padding:1.25rem}
+main{max-width:56rem;margin:0 auto;display:grid;gap:1.25rem}
+h1{font-size:1.5rem;font-weight:800;margin:0}
+p{margin:.25rem 0 0;color:var(--muted)}
+button,select,input{font:inherit;color:inherit}
+button,.file{background:var(--surface);border:1px solid var(--line);border-radius:.5rem;padding:.5rem .9rem;cursor:pointer}
+button:hover,.file:hover{border-color:var(--accent)}
+:focus-visible{outline:3px solid var(--accent);outline-offset:2px}
+.file input{position:absolute;opacity:0;width:1px;height:1px}
+.file:focus-within{outline:3px solid var(--accent);outline-offset:2px}
+.primary{background:var(--accent);border-color:var(--accent);color:#fff;font-weight:600}
+#status{min-height:1.5rem;color:var(--muted)}
+#app[hidden]{display:none}
+#app{display:grid;gap:1.25rem}
+.now{background:var(--now);color:var(--now-ink);border-radius:1rem;padding:1.5rem 1.75rem;display:flex;align-items:flex-end;justify-content:space-between;gap:1rem;flex-wrap:wrap}
+#big{font-size:clamp(5rem,26vw,11rem);font-weight:800;line-height:.9;letter-spacing:-.04em}
+.next{font-size:1.5rem;font-weight:600;text-align:right}
+.next small{display:block;font-size:.95rem;font-weight:400;opacity:.75}
+audio{width:100%}
+.controls{display:flex;flex-wrap:wrap;gap:.75rem 1.5rem;align-items:center;background:var(--surface);border:1px solid var(--line);border-radius:.75rem;padding:1rem}
+.group{display:flex;align-items:center;gap:.5rem}
+.group label{color:var(--muted)}
+.val{min-width:2.5rem;text-align:center;font-weight:600}
+#timeline{display:grid;grid-template-columns:repeat(auto-fill,minmax(5rem,1fr));gap:.5rem}
+#timeline button{padding:.6rem .25rem;text-align:center;font-weight:600;font-size:1.15rem}
+#timeline small{display:block;font-weight:400;font-size:.75rem;color:var(--muted)}
+#timeline button.on{background:var(--now);color:var(--now-ink);border-color:var(--now)}
+#timeline button.on small{color:var(--now-ink)}
+#timeline button.inloop{border-color:var(--accent);border-width:2px}
+@media (prefers-reduced-motion:no-preference){#timeline button{transition:background .1s}}
+</style>
+</head>
+<body>
+<main>
+  <header>
+    <h1>Chord Reader</h1>
+    <p>Choose an audio file to find its chords. Analysis runs in your browser, so your file is not uploaded anywhere.</p>
+  </header>
+
+  <div>
+    <label class="file primary">Choose audio file<input id="file" type="file" accept="audio/*"></label>
+    <span id="status" role="status" aria-live="polite"></span>
+  </div>
+
+  <section id="app" hidden>
+    <div class="now">
+      <div id="big" aria-live="off">–</div>
+      <div class="next"><small>Next</small><span id="nextc">–</span></div>
+    </div>
+    <audio id="audio" controls></audio>
+
+    <div class="controls">
+      <div class="group"><label>Transpose</label>
+        <button id="trdn" aria-label="Down one semitone">−</button><span class="val" id="trv">0</span><button id="trup" aria-label="Up one semitone">+</button></div>
+      <div class="group"><label for="capo">Capo</label>
+        <select id="capo"></select></div>
+      <div class="group"><label for="speed">Speed</label>
+        <input id="speed" type="range" min="50" max="125" step="5" value="100"><span class="val" id="spv">100%</span></div>
+      <div class="group"><label>Loop</label>
+        <button id="la">Start here</button><button id="lb">End here</button><button id="lc">Clear</button><span id="lv" class="val" style="min-width:6rem"></span></div>
+      <div class="group"><button id="midi">Download MIDI</button></div>
+    </div>
+
+    <div id="timeline" role="list"></div>
+  </section>
+</main>
+
+<script>
+const NAMES=['C','C#','D','D#','E','F','F#','G','G#','A','A#','B'];
+const $=id=>document.getElementById(id);
+const audio=$('audio');
+audio.preservesPitch=audio.mozPreservesPitch=audio.webkitPreservesPitch=true;
+let segs=[],tr=0,capo=0,loopA=null,loopB=null,cur=-1,url=null,raf=0;
+
+const fmt=s=>Math.floor(s/60)+':'+String(Math.floor(s%60)).padStart(2,'0');
+const mod=n=>((n%12)+12)%12;
+const label=(g,shift=tr-capo)=>NAMES[mod(g.r+shift)]+(g.m?'m':'');
+
+/* ---------- Analysis ---------- */
+function fft(re,im){
+  const n=re.length;
+  for(let i=1,j=0;i<n;i++){let b=n>>1;for(;j&b;b>>=1)j^=b;j^=b;if(i<j){[re[i],re[j]]=[re[j],re[i]];[im[i],im[j]]=[im[j],im[i]];}}
+  for(let len=2;len<=n;len<<=1){
+    const a=-2*Math.PI/len,wr=Math.cos(a),wi=Math.sin(a),h=len>>1;
+    for(let i=0;i<n;i+=len){let cr=1,ci=0;
+      for(let k=0;k<h;k++){const u=i+k,v=u+h,xr=re[v]*cr-im[v]*ci,xi=re[v]*ci+im[v]*cr;
+        re[v]=re[u]-xr;im[v]=im[u]-xi;re[u]+=xr;im[u]+=xi;
+        const t=cr*wr-ci*wi;ci=cr*wi+ci*wr;cr=t;}}
+  }
+}
+
+const TEMPLATES=[...Array(24)].map((_,s)=>{
+  const r=s%12,minor=s>=12,v=new Float32Array(12);
+  v[r]=1;v[mod(r+(minor?3:4))]=.85;v[mod(r+7)]=.85;
+  const n=Math.hypot(...v);return v.map(x=>x/n);
+});
+
+async function analyse(file){
+  const ctx=new (window.AudioContext||window.webkitAudioContext)();
+  const buf=await ctx.decodeAudioData(await file.arrayBuffer());
+  ctx.close();
+  const SR=22050,N=8192,H=2048;
+  const off=new OfflineAudioContext(1,Math.ceil(buf.duration*SR),SR);
+  const src=off.createBufferSource();src.buffer=buf;src.connect(off.destination);src.start();
+  const x=(await off.startRendering()).getChannelData(0);
+  const T=Math.floor((x.length-N)/H);
+  if(T<8)throw new Error('That file is too short to analyse.');
+
+  const win=new Float32Array(N).map((_,i)=>.5-.5*Math.cos(2*Math.PI*i/(N-1)));
+  const kmin=Math.ceil(65*N/SR),kmax=Math.floor(2000*N/SR);
+  const pcOf=[];for(let k=kmin;k<=kmax;k++)pcOf[k]=mod(Math.round(12*Math.log2(k*SR/N/440))+9);
+  const re=new Float32Array(N),im=new Float32Array(N);
+  const chroma=[],energy=[];
+
+  for(let t=0;t<T;t++){
+    for(let i=0;i<N;i++){re[i]=x[t*H+i]*win[i];im[i]=0;}
+    fft(re,im);
+    const c=new Float32Array(12);let e=0;
+    for(let k=kmin;k<=kmax;k++){const m=Math.sqrt(Math.hypot(re[k],im[k]));c[pcOf[k]]+=m;e+=m;}
+    chroma.push(c);energy.push(e);
+    if(t%60===0){$('status').textContent='Finding chords… '+Math.round(100*t/T)+'%';await new Promise(r=>setTimeout(r));}
+  }
+
+  // smooth chroma over neighbouring frames, then score every chord
+  const maxE=Math.max(...energy),scores=[];
+  for(let t=0;t<T;t++){
+    const c=new Float32Array(12);
+    for(let d=-2;d<=2;d++){const u=chroma[Math.min(T-1,Math.max(0,t+d))];for(let i=0;i<12;i++)c[i]+=u[i];}
+    const n=Math.hypot(...c)||1;
+    scores.push(energy[t]<.03*maxE?new Float32Array(24).fill(.3):TEMPLATES.map(p=>p.reduce((a,w,i)=>a+w*c[i]/n,0)));
+  }
+
+  // Viterbi: prefer staying on a chord, so we don't flicker
+  const PEN=.8,delta=[scores[0].slice()],back=[];
+  for(let t=1;t<T;t++){
+    let bi=0;delta[t-1].forEach((v,i)=>{if(v>delta[t-1][bi])bi=i;});
+    const d=new Float32Array(24),b=new Int16Array(24);
+    for(let s=0;s<24;s++){
+      const stay=delta[t-1][s],sw=delta[t-1][bi]-PEN;
+      if(stay>=sw){d[s]=stay+scores[t][s];b[s]=s;}else{d[s]=sw+scores[t][s];b[s]=bi;}
+    }
+    delta.push(d);back.push(b);
+  }
+  let s=0;delta[T-1].forEach((v,i)=>{if(v>delta[T-1][s])s=i;});
+  const path=new Array(T);
+  for(let t=T-1;t>=0;t--){path[t]=s;if(t>0)s=back[t-1][s];}
+
+  const out=[];
+  for(let t=0;t<T;t++){
+    const st=t===0?0:(t*H+N/2-H/2)/SR;
+    if(t===0||path[t]!==path[t-1])out.push({s:st,e:0,r:path[t]%12,m:path[t]>=12?1:0});
+  }
+  out.forEach((g,i)=>g.e=i<out.length-1?out[i+1].s:buf.duration);
+  return out;
+}
+
+/* ---------- UI ---------- */
+function buildTimeline(){
+  $('timeline').innerHTML='';
+  segs.forEach((g,i)=>{
+    const b=document.createElement('button');
+    b.setAttribute('role','listitem');b.dataset.i=i;
+    b.innerHTML=label(g)+'<small>'+fmt(g.s)+'</small>';
+    b.onclick=()=>{audio.currentTime=g.s;audio.play();};
+    $('timeline').append(b);
+  });
+  markLoop();updateNow(true);
+}
+function relabel(){
+  [...$('timeline').children].forEach((b,i)=>b.firstChild.textContent=label(segs[i]));
+  updateNow(true);
+}
+function updateNow(force){
+  const g=segs[cur],n=segs[cur+1];
+  $('big').textContent=g?label(g):'–';
+  $('nextc').textContent=n?label(n):'–';
+  [...$('timeline').children].forEach((b,i)=>b.classList.toggle('on',i===cur));
+  const el=$('timeline').children[cur];
+  if(el&&!force&&!audio.paused)el.scrollIntoView({block:'nearest',behavior:'smooth'});
+}
+function markLoop(){
+  const on=loopA!=null&&loopB!=null&&loopB>loopA;
+  [...$('timeline').children].forEach((b,i)=>b.classList.toggle('inloop',on&&segs[i].s>=loopA-.05&&segs[i].s<loopB));
+  $('lv').textContent=loopA==null?'':fmt(loopA)+' – '+(loopB==null?'?':fmt(loopB));
+}
+function findIdx(t){
+  let lo=0,hi=segs.length-1,r=0;
+  while(lo<=hi){const m=(lo+hi)>>1;if(segs[m].s<=t){r=m;lo=m+1;}else hi=m-1;}
+  return r;
+}
+function tick(){
+  const t=audio.currentTime;
+  if(loopA!=null&&loopB!=null&&loopB>loopA&&t>=loopB&&!audio.paused)audio.currentTime=loopA;
+  const i=findIdx(t);
+  if(i!==cur){cur=i;updateNow();}
+  raf=requestAnimationFrame(tick);
+}
+
+$('capo').innerHTML=[...Array(8).keys()].map(i=>'<option value="'+i+'">'+(i?'Fret '+i:'None')+'</option>').join('');
+$('capo').onchange=e=>{capo=+e.target.value;relabel();};
+const setTr=n=>{tr=Math.max(-11,Math.min(11,n));$('trv').textContent=(tr>0?'+':'')+tr;relabel();};
+$('trdn').onclick=()=>setTr(tr-1);
+$('trup').onclick=()=>setTr(tr+1);
+$('speed').oninput=e=>{audio.playbackRate=e.target.value/100;$('spv').textContent=e.target.value+'%';};
+$('la').onclick=()=>{loopA=audio.currentTime;if(loopB!=null&&loopB<=loopA)loopB=null;markLoop();};
+$('lb').onclick=()=>{if(loopA==null)loopA=0;loopB=audio.currentTime;markLoop();};
+$('lc').onclick=()=>{loopA=loopB=null;markLoop();};
+
+/* ---------- MIDI export ---------- */
+function vlq(n){const b=[n&127];while(n>>=7)b.unshift((n&127)|128);return b;}
+$('midi').onclick=()=>{
+  const ev=[];
+  segs.forEach(g=>{
+    const root=mod(g.r+tr),notes=[36+root,60+root,60+root+(g.m?3:4),60+root+7];
+    const a=Math.round(g.s*960),z=Math.round(g.e*960);
+    notes.forEach(n=>{ev.push([a,1,[0x90,n,80]]);ev.push([z,0,[0x80,n,0]]);});
+  });
+  ev.sort((p,q)=>p[0]-q[0]||p[1]-q[1]);
+  let last=0;const trk=[0,0xFF,0x51,3,0x07,0xA1,0x20];
+  ev.forEach(([t,,d])=>{trk.push(...vlq(t-last),...d);last=t;});
+  trk.push(0,0xFF,0x2F,0);
+  const L=trk.length;
+  const bytes=new Uint8Array([0x4D,0x54,0x68,0x64,0,0,0,6,0,0,0,1,0x01,0xE0,0x4D,0x54,0x72,0x6B,L>>>24,(L>>16)&255,(L>>8)&255,L&255,...trk]);
+  const a=document.createElement('a');
+  a.href=URL.createObjectURL(new Blob([bytes],{type:'audio/midi'}));
+  a.download='chords.mid';a.click();
+};
+
+/* ---------- Load a file ---------- */
+$('file').onchange=async e=>{
+  const f=e.target.files[0];if(!f)return;
+  cancelAnimationFrame(raf);audio.pause();
+  $('app').hidden=true;$('status').textContent='Reading audio…';
+  try{
+    segs=await analyse(f);
+    if(url)URL.revokeObjectURL(url);
+    url=URL.createObjectURL(f);audio.src=url;
+    cur=-1;loopA=loopB=null;tr=0;capo=0;$('trv').textContent='0';$('capo').value=0;
+    $('status').textContent=f.name+' · '+segs.length+' chord changes';
+    $('app').hidden=false;buildTimeline();tick();
+  }catch(err){
+    $('status').textContent=(err&&err.message)||'Could not read that file. Try an MP3, WAV or M4A.';
+  }
+};
+</script>
+</body>
+</html>
