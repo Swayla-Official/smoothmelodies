@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#e6dbfb">
-<title>Chord Reader</title>
+<title>Smooth Melodies</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,400;600;800&display=swap" rel="stylesheet">
@@ -64,16 +64,33 @@ input[type=range]{width:100%;accent-color:#8b6ae6;min-height:2rem}
 .dock .mid{flex:1;min-width:0}
 #time{font-size:.8rem;color:var(--muted)}
 #dc{font-weight:800;font-size:1.4rem;min-width:3.2rem;text-align:center;border-radius:.6rem;padding:.1rem .4rem;flex:none}
+header{text-align:center;display:grid;justify-items:center;gap:.25rem;padding-top:.5rem}
+.logo{width:min(72vw,18rem);height:auto;fill:none;stroke-linecap:round;stroke-linejoin:round;overflow:visible;margin-bottom:.25rem}
+.pick{display:grid;justify-items:center;gap:.6rem;text-align:center}
+.pick .main{padding:.85rem 1.8rem;font-size:1.1rem}
+.pick #status{margin:0}
 </style>
 </head>
 <body>
 <main>
   <header>
-    <h1>Chord Reader</h1>
+    <svg class="logo" viewBox="0 0 195 120" role="img" aria-label="Smooth Melodies logo: the letters S and M joined by an infinity sign">
+      <defs>
+        <linearGradient id="inf" x1="0" x2="1" y1="0" y2="0">
+          <stop offset="0" stop-color="#b79cf2"/>
+          <stop offset=".5" stop-color="#d9a8f5"/>
+          <stop offset="1" stop-color="#9b7df0"/>
+        </linearGradient>
+      </defs>
+      <path d="M66 64 C66 36 100 36 123 64 C146 92 180 92 180 64 C180 36 146 36 123 64 C100 92 66 92 66 64 Z" stroke="url(#inf)" stroke-width="10" fill="none"/>
+      <path d="M66 30 C60 12 14 12 14 36 C14 56 66 54 66 76 C66 100 18 100 10 84" stroke="#2b1a52" stroke-width="14" fill="none"/>
+      <path d="M100 105 L100 18 L140 70 L180 18 L180 105" stroke="#2b1a52" stroke-width="14" fill="none"/>
+    </svg>
+    <h1>Smooth Melodies</h1>
     <p>Choose an audio file to find its chords. Everything runs in your browser, so your file is never uploaded.</p>
   </header>
 
-  <div>
+  <div class="pick">
     <label class="btn main file">Choose audio file<input id="file" type="file" accept="audio/*"></label>
     <span id="status" role="status" aria-live="polite"></span>
   </div>
