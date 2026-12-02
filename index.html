@@ -74,38 +74,20 @@ header{text-align:center;display:grid;justify-items:center;gap:.25rem;padding-to
 <body>
 <main>
   <header>
-            <svg class="logo" viewBox="0 0 230 140" role="img" aria-label="Smooth Melodies logo: a signature-style S and M joined by an infinity sign">
+              <header>
+    <svg class="logo" viewBox="0 0 829 718" role="img" aria-label="Smooth Melodies logo">
       <defs>
-        <linearGradient id="inf" x1="0" x2="1" y1="0" y2="0">
-          <stop offset="0" stop-color="#b79cf2"/>
-          <stop offset=".5" stop-color="#d9a8f5"/>
-          <stop offset="1" stop-color="#9b7df0"/>
+        <linearGradient id="lg" gradientUnits="userSpaceOnUse" x1="40" x2="790" y1="0" y2="0">
+          <stop offset="0" stop-color="#231446"/>
+          <stop offset=".5" stop-color="#502daa"/>
+          <stop offset="1" stop-color="#7d2d96"/>
         </linearGradient>
       </defs>
-
-      <!-- infinity: starts at the tail of the S, ends at the exit stroke of the M -->
-      <g transform="translate(117 99) rotate(7.6)">
-        <path d="M-98 0 C-98 -24 -49 -24 0 0 C49 24 98 24 98 0 C98 -24 49 -24 0 0 C-49 24 -98 24 -98 0Z" stroke="url(#inf)" stroke-width="5.5" fill="none"/>
-      </g>
-
-      <!-- S: thin upstrokes, heavy downstroke -->
-      <g stroke="#2b1a52" fill="none">
-        <path d="M66 30 C62 12 26 12 28 34" stroke-width="3.4"/>
-        <path d="M28 34 C30 56 66 54 64 78" stroke-width="8.5"/>
-        <path d="M64 78 C62 100 24 104 20 86" stroke-width="3.4"/>
-      </g>
-
-      <!-- M: thin upstrokes, heavy downstrokes, and a flourish at the end -->
-      <g stroke="#2b1a52" fill="none">
-        <path d="M98 112 C104 100 112 70 122 42" stroke-width="3.2"/>
-        <path d="M122 42 C118 70 114 100 110 118" stroke-width="8.5"/>
-        <path d="M110 118 C122 70 142 40 162 42" stroke-width="3.2"/>
-        <path d="M162 42 C158 70 154 100 150 118" stroke-width="8.5"/>
-        <path d="M150 118 C162 70 182 40 202 42" stroke-width="3.2"/>
-        <path d="M202 42 C198 70 194 100 190 118" stroke-width="8.5"/>
-        <path d="M190 118 C190 130 200 128 214 112" stroke-width="3.2"/>
-      </g>
+      <path fill="url(#lg)" stroke="none" fill-rule="evenodd" d="M238 677c-42 -7 -75 -34 -90 -75c-3 -7 -1 -7 -12 1c-39 29 -84 29 -93 -1c-4 -10 0 -31 6 -34c3 -2 3 1 1 4c-11 16 -6 36 10 45c19 10 55 0 83 -24c1 0 0 -4 -1 -9c-35 -138 108 -287 212 -220c6 3 34 -29 71 -79c2 -3 2 -3 -1 -18c-32 -130 -7 -227 58 -227c81 0 68 105 -27 218c-12 14 -11 12 -6 30c47 164 6 307 -104 368c-32 17 -76 26 -107 21zM282 672c112 -26 185 -150 168 -286c-4 -32 -16 -87 -21 -97c0 -1 -5 4 -13 15c-7 8 -21 26 -32 39c-11 13 -19 24 -20 25c0 0 3 5 7 9c28 29 34 70 15 102c-4 6 -4 7 -1 7c1 0 2 1 2 1c0 2 -1 2 -7 3c-1 1 -2 1 -2 13c0 16 -4 19 -4 3c0 -10 0 -10 -4 -6c-12 12 -34 20 -44 15c-15 -7 -13 -28 3 -30c13 -1 21 13 14 24c-2 5 -2 5 5 2c16 -7 31 -21 23 -21c-10 0 -9 -4 1 -4c7 0 7 0 11 -7c20 -32 14 -73 -13 -100c-9 -9 -7 -10 -25 12c-28 33 -49 58 -81 92c-19 21 -19 21 -19 27c0 4 0 5 -1 5c-1 0 -2 -1 -2 -3c0 -5 -1 -4 -16 11c-18 18 -47 44 -64 59c-15 12 -15 11 -7 28c17 35 46 58 83 64c6 2 35 0 44 -2zM162 577c38 -33 80 -74 80 -79c0 -4 -1 -4 -6 3c-5 8 -6 8 -11 0c-5 -7 -5 -7 -5 4c0 19 -4 15 -4 -5c0 -17 1 -18 9 -6c6 10 5 10 12 0c6 -10 8 -10 8 -3c0 3 0 5 1 5c4 0 109 -119 112 -126c1 -4 -25 -15 -40 -18c-101 -18 -201 114 -173 230c2 9 1 9 17 -5zM178 515c-3 -2 -6 -7 -4 -8c1 -1 2 -1 4 2c4 6 15 3 12 -3c-1 -1 -3 -2 -5 -3c-10 -3 -13 -7 -11 -13c3 -6 13 -7 18 -2c3 4 3 6 0 6c-1 0 -2 -1 -2 -1c0 -4 -9 -5 -11 -2c-3 3 -1 6 5 8c9 2 12 7 10 12c-3 5 -11 7 -16 4zM275 514c-12 -6 -10 -26 4 -29c17 -3 24 23 8 30c-4 1 -8 1 -12 -1zM616 515c-13 -6 -12 -25 1 -29c10 -3 19 4 19 15c0 11 -11 18 -20 14zM774 515c-3 -1 -6 -7 -5 -8c1 -1 2 0 4 2c3 3 9 4 11 1c4 -3 2 -5 -6 -8c-13 -5 -12 -17 1 -17c4 0 10 4 10 7c0 3 -2 2 -4 0c-3 -5 -12 -4 -12 2c0 2 7 6 11 6c2 0 6 5 6 7c0 7 -9 11 -16 8zM408 500c0 -12 0 -14 2 -14c1 0 1 1 1 5c0 7 1 8 8 8c7 0 8 -1 8 -7c0 -5 0 -6 1 -6c2 0 2 2 2 14c0 16 -3 23 -3 9c-1 -7 -1 -7 -8 -7c-7 0 -7 0 -8 7c0 14 -3 7 -3 -9zM478 514c0 -1 0 -7 0 -15c1 -16 1 -16 9 -5c6 10 6 10 12 0c8 -12 9 -12 9 6c0 14 0 15 -2 15c-2 0 -2 -1 -2 -10c0 -12 0 -12 -5 -4c-3 4 -5 6 -6 6c-1 0 -3 -2 -6 -6c-5 -8 -5 -8 -5 4c0 10 -2 14 -4 9zM531 500c0 -14 0 -14 9 -14c6 0 8 0 8 2c0 1 -1 1 -6 1c-6 0 -8 1 -8 5c0 4 2 5 8 5c4 0 5 0 5 1c0 2 -1 2 -6 2c-6 0 -6 0 -7 3c-1 5 1 7 8 7c6 0 7 0 7 2c0 1 -2 1 -9 1c-9 0 -9 0 -9 -15zM570 514c-1 -4 1 -27 2 -28c2 0 2 1 2 12c0 13 0 13 5 13c7 0 9 1 9 3c0 2 -17 2 -18 0zM657 514c-1 -5 1 -28 3 -28c3 0 3 0 -2 -5c-13 -12 -13 -39 1 -95c8 -31 8 -38 3 -38c-13 0 -25 19 -46 73c-9 24 -11 27 -20 23c-4 -3 -4 -4 0 -38c6 -37 6 -40 2 -40c-5 0 -34 50 -47 84c-6 15 -12 20 -19 16c-3 -3 -3 -5 1 -32c6 -55 10 -66 19 -66c8 0 8 6 1 57c-2 15 -2 16 1 10c15 -38 37 -72 45 -72c12 0 17 33 10 63c-1 6 2 -1 8 -16c20 -54 40 -77 56 -62c11 9 10 20 -5 78c-6 28 -9 40 -7 48c3 25 42 -3 82 -59c8 -12 11 -15 11 -12c0 3 -22 33 -35 48c-17 19 -30 29 -44 35c-2 1 -2 1 1 3c8 5 8 19 -1 24c-4 2 -17 3 -18 1zM704 500c0 -12 0 -14 2 -14c1 0 1 2 1 14c0 13 0 15 -1 15c-2 0 -2 -2 -2 -15zM730 500c0 -14 0 -14 9 -14c12 0 13 3 2 3c-9 1 -11 9 -2 9c6 0 8 1 8 3c0 1 -2 1 -7 1c-10 0 -9 9 1 10c11 0 10 3 -2 3c-9 0 -9 0 -9 -15zM289 509c9 -9 -1 -25 -12 -19c-7 3 -8 14 -3 19c4 4 11 4 15 0zM337 510c9 -6 5 -21 -6 -21c-6 0 -11 5 -11 11c0 9 10 15 17 10zM627 511c7 -4 7 -17 0 -21c-7 -3 -14 0 -16 7c-3 10 6 18 16 14zM675 508c7 -7 2 -18 -8 -18c-6 0 -6 0 -6 10c0 12 6 16 14 8zM454 254c86 -102 102 -195 37 -210c-55 -12 -81 69 -58 183c3 12 9 36 10 37c1 2 2 1 11 -10z"/>
     </svg>
+    <h1 class="sr">Smooth Melodies</h1>
+    <p>Choose an audio file to find its chords. Everything runs in your browser, so your file is never uploaded.</p>
+  </header>
     <h1>Smooth Melodies</h1>
     <p>Choose an audio file to find its chords. Everything runs in your browser, so your file is never uploaded.</p>
   </header>
